@@ -131,5 +131,18 @@
   "tx_bad_amount": "Níl suim bhailí ag idirbheart {n}.",
   "tx_no_payment_type": "Níl cineál íocaíochta ag idirbheart {n}.",
   "koc_bad_date": "Líne {n}: dáta doléite.",
-  "koc_bad_action": "Líne {n}: gníomh anaithnid '{action}'."
+  "koc_bad_action": "Líne {n}: gníomh anaithnid '{action}'.",
+
+  "attention_heading": "Aird ag teastáil",
+  "attention_body": "Idirbhearta iompórtáilte a theip, nó a cuireadh i bhfeidhm le nóta ar fiú é a sheiceáil, ó gach iompórtáil go dtí seo. Ceartaigh gach ceann acu in Koha, nó ceartaigh an chúis agus iompórtáil an comhad céanna arís: ní dhéantar iarracht arís ach ar na sraitheanna a theip. Ansin cuir tic leo agus marcáil iad mar réitithe.",
+  "attention_none": "Níl aird ag teastáil ó rud ar bith.",
+  "attention_more": "Na {shown} is déanaí as {total} á dtaispeáint. Íoslódáil an CSV chun iad go léir a fheiceáil.",
+  "col_imported": "Iompórtáilte",
+  "col_workstation": "Stáisiún oibre",
+  "col_select": "Roghnaigh an tsraith seo",
+  "select_all": "Roghnaigh iad go léir",
+  "resolve_button": "Marcáil na cinn roghnaithe mar réitithe",
+  "csv_button": "Íoslódáil CSV",
+  "resolved_count": "{count} marcáilte mar réitithe.",
+  "error_none_selected": "Cuir tic le sraith amháin ar a laghad le marcáil mar réitithe."
 }

@@ -131,5 +131,18 @@
   "tx_bad_amount": "La transacción {n} no tiene un importe válido.",
   "tx_no_payment_type": "La transacción {n} no tiene tipo de pago.",
   "koc_bad_date": "Línea {n}: fecha ilegible.",
-  "koc_bad_action": "Línea {n}: acción desconocida «{action}»."
+  "koc_bad_action": "Línea {n}: acción desconocida «{action}».",
+
+  "attention_heading": "Requiere atención",
+  "attention_body": "Transacciones importadas que fallaron, o que se aplicaron con una nota que conviene revisar, de todas las importaciones hasta ahora. Corrija cada una en Koha, o corrija la causa e importe de nuevo el mismo archivo: solo se vuelven a intentar las filas fallidas. Después, márquelas y márquelas como resueltas.",
+  "attention_none": "No hay nada que requiera atención.",
+  "attention_more": "Se muestran las {shown} más recientes de {total}. Descargue el CSV para verlas todas.",
+  "col_imported": "Importada",
+  "col_workstation": "Estación de trabajo",
+  "col_select": "Seleccionar esta fila",
+  "select_all": "Seleccionar todas",
+  "resolve_button": "Marcar seleccionadas como resueltas",
+  "csv_button": "Descargar CSV",
+  "resolved_count": "{count} marcadas como resueltas.",
+  "error_none_selected": "Marque al menos una fila para marcarla como resuelta."
 }

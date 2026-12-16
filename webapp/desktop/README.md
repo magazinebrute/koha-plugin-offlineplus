@@ -61,8 +61,7 @@ The transactions file is saved in the Downloads folder, and that folder opens to
 
 The `desktop` GitHub workflow builds all three apps on every push that touches `webapp/` and
 uploads them as the `koha-offlineplus-windows-setup`, `koha-offlineplus-mac-dmg` and
-`koha-offlineplus-linux` artifacts. Branch pushes refresh the `desktop-preview` pre-release;
-version tags (`v*`) attach them to the GitHub release, built with the tag's version number
+`koha-offlineplus-linux` artifacts. Version tags (`v*`) attach them to the GitHub release, built with the tag's version number
 (`scripts/set-version.sh`).
 
 Locally, on Windows (Rust and Node 22 installed):

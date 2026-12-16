@@ -131,5 +131,18 @@
   "tx_bad_amount": "Chan eil suim dhligheach aig gnothach {n}.",
   "tx_no_payment_type": "Chan eil seòrsa pàighidh aig gnothach {n}.",
   "koc_bad_date": "Loidhne {n}: ceann-latha do-leughte.",
-  "koc_bad_action": "Loidhne {n}: gnìomh neo-aithnichte '{action}'."
+  "koc_bad_action": "Loidhne {n}: gnìomh neo-aithnichte '{action}'.",
+
+  "attention_heading": "Feumach air aire",
+  "attention_body": "Gnothaichean a chaidh an ion-phortadh a dh'fhàillig, no a chaidh a chur an sàs le nòta a bu chòir sùil a thoirt air, bho gach ion-phortadh gu ruige seo. Càraich gach fear dhiubh ann an Koha, no càraich an adhbhar agus ion-phortaich an aon fhaidhle a-rithist: cha tèid feuchainn a-rithist ach air na sreathan a dh'fhàillig. An uairsin cuir strìochag riutha agus comharraich iad mar fhuasgailte.",
+  "attention_none": "Chan eil dad feumach air aire.",
+  "attention_more": "A' sealltainn na {shown} as ùire à {total}. Luchdaich a-nuas an CSV airson an fhaicinn uile.",
+  "col_imported": "Air ion-phortadh",
+  "col_workstation": "Stèisean-obrach",
+  "col_select": "Tagh an sreath seo",
+  "select_all": "Tagh na h-uile",
+  "resolve_button": "Comharraich an fheadhainn a thagh thu mar fhuasgailte",
+  "csv_button": "Luchdaich a-nuas CSV",
+  "resolved_count": "{count} air an comharrachadh mar fhuasgailte.",
+  "error_none_selected": "Cuir strìochag ri co-dhiù aon sreath airson a chomharrachadh mar fhuasgailte."
 }

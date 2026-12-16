@@ -70,7 +70,9 @@ sub run {
         $plugin->record_processed( $t, $serial, $status, $message );
         my $ws = $by_ws{ $t->{workstation} } //= { name => $t->{workstation}, applied => 0, failed => 0, skipped => 0, problems => [] };
         $ws->{$status}++;
-        push @{ $ws->{problems} }, { %$t, status => $status, message => $message } if $status ne 'applied';
+        # Failed and skipped rows, and applied ones that carry a note worth a look.
+        push @{ $ws->{problems} }, { %$t, status => $status, message => $message }
+            if $status ne 'applied' || ( defined $message && length $message );
     }
 
     return {

@@ -3,9 +3,26 @@ on: [push, pull_request]
 jobs:
   plugin:
     runs-on: ubuntu-latest
+    # A scratch database for t/upgrade.t, which checks that uploading a new .kpz over an
+    # installed plugin keeps every setting, serial and history row.
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: koha_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      OFFLINEPLUS_TEST_DSN: dbi:mysql:database=koha_test;host=127.0.0.1;port=3306
+      OFFLINEPLUS_TEST_USER: root
+      OFFLINEPLUS_TEST_PASS: test
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get install -y libjson-perl libtemplate-perl
+      # Refresh the package lists first: the runner image's can point at files the mirror has replaced.
+      - run: sudo apt-get update -q && sudo apt-get install -y libjson-perl libtemplate-perl libdbd-mysql-perl
       - run: cd plugin && prove -I. -It/lib t/
       - run: cd plugin && ./build.sh
       - uses: actions/upload-artifact@v4

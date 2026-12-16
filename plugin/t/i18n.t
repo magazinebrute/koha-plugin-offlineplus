@@ -99,7 +99,15 @@ SKIP: {
                 report => { total => 2, files => 1, duplicates => 1, file_errors => [],
                     workstations => [ { name => 'Desk 1', applied => 1, skipped => 0, failed => 1,
                         problems => [ { at => 't', type => 'renew', cardnumber => '1', barcode => '2', status => 'failed', message => 'm' } ] } ] },
+                resolved => 2, attention_total => 3,
+                attention => [ { id => 'a-1', processed_on => '2026-12-10 08:00:00', branchcode => 'CPL', workstation => 'Desk <1>',
+                    txn_at => 't', type => 'checkout', cardnumber => '21 0', barcode => '3&1', status => 'failed', message => 'No <patron>' } ],
             }, \$out ) or die $tt->error;
+            like $out, qr/name="resolve" value="a-1"/, "$code tool.tt lists rows that need attention";
+            like $out, qr/findborrower=21%200"/, 'card number is URL-encoded in its link';
+            like $out, qr/q=3%261"/, 'barcode is URL-encoded in its link';
+            like $out, qr/No &lt;patron&gt;/, 'messages are escaped';
+            like $out, qr/op=attention-csv/, 'CSV download is offered';
             unlike $out, qr/\{\w+\}/, "$code tool.tt fills every placeholder";
             my $heading = $T->t('step2_heading') =~ s/'/&#39;/gr;
             like $out, qr/\Q$heading\E/, "$code tool.tt is translated";

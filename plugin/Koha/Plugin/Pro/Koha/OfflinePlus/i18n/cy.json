@@ -131,5 +131,18 @@
   "tx_bad_amount": "Nid oes gan drafodiad {n} swm dilys.",
   "tx_no_payment_type": "Nid oes gan drafodiad {n} fath o daliad.",
   "koc_bad_date": "Llinell {n}: dyddiad annarllenadwy.",
-  "koc_bad_action": "Llinell {n}: gweithred anhysbys '{action}'."
+  "koc_bad_action": "Llinell {n}: gweithred anhysbys '{action}'.",
+
+  "attention_heading": "Angen sylw",
+  "attention_body": "Trafodion a fewnforiwyd a fethodd, neu a aeth drwodd gyda nodyn sy'n werth ei wirio, o bob mewnforio hyd yma. Cywirwch bob un yn Koha, neu cywirwch yr achos a mewnforio'r un ffeil eto: dim ond y rhesi a fethodd sy'n cael eu hailgynnig. Yna ticiwch nhw a'u nodi fel wedi'u datrys.",
+  "attention_none": "Does dim angen sylw ar ddim.",
+  "attention_more": "Yn dangos y {shown} diweddaraf o {total}. Lawrlwythwch y CSV i weld y cyfan.",
+  "col_imported": "Mewnforiwyd",
+  "col_workstation": "Gweithfan",
+  "col_select": "Dewis y rhes hon",
+  "select_all": "Dewis y cyfan",
+  "resolve_button": "Nodi'r rhai a ddewiswyd fel wedi'u datrys",
+  "csv_button": "Lawrlwytho CSV",
+  "resolved_count": "{count} wedi'u nodi fel wedi'u datrys.",
+  "error_none_selected": "Ticiwch o leiaf un rhes i'w nodi fel wedi'i datrys."
 }

@@ -131,19 +131,21 @@ needs. Don't uninstall first, because uninstalling deletes the import history an
 
 ## Releasing
 
-Publishing a GitHub release tagged `v*` builds the plugin `.kpz`, the Windows installer, the Mac
-`.dmg` and the Linux `.deb` and `.AppImage` and attaches them to the release, and publishes the container image to
+1. Open **Actions › release › Run workflow**, type the new version (e.g. `0.4.0`) and run it. It
+   stamps that version on everything, runs the plugin tests, builds the plugin `.kpz`, the Windows
+   installer, the Mac `.dmg` and the Linux `.deb` and `.AppImage` from `main`, and creates a
+   **draft** release `v0.4.0` with all of them attached. No tag or version bump is needed first.
+2. Open the draft under **Releases**, check it, and click **Publish**.
+
+Releases here are immutable: once published, files can't be added or replaced, which is why they
+go on while it is a draft. If a platform fails to build (GitHub sometimes has no Mac free), delete
+the draft and run the workflow again.
+
+Publishing creates the `v*` tag, which publishes the container image to
 `ghcr.io/magazinebrute/koha-offlineplus`. The hosted site runs on Virtualmin, which pulls from
 Docker Hub (`docker.io/texasman35/koha-offlineplus`), so push the image there after each release
 (see [webapp/README.md](webapp/README.md#build-and-run)). Chromebooks and browsers pick up the new
 version by themselves the next time they open the app while online.
-
-The release's tag sets the version number: tagging `v0.3.2` builds every file as 0.3.2, so nothing
-needs bumping by hand first. To set it in the code too, run `scripts/set-version.sh 0.3.2`.
-
-If a desktop app is missing from a release (GitHub sometimes has no Mac free and gives up), open
-**Actions › desktop › Run workflow**, enter the release's tag (e.g. `v0.3.2`) and run it: it builds
-all the apps for that release again and attaches them.
 
 ## Checking the file format
 

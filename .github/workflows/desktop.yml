@@ -3,43 +3,36 @@ name: desktop
 #   Windows: Koha OfflinePlus_x.y.z_x64-setup.exe
 #   Mac:     Koha OfflinePlus_x.y.z_universal.dmg (Apple Silicon and Intel Macs)
 #   Linux:   Koha OfflinePlus_x.y.z_amd64.deb and Koha OfflinePlus_x.y.z_amd64.AppImage
-# On a version tag (v1.2.3) the apps are stamped with that version first, so release files
-# always carry the release's number.
-# Every run uploads them as workflow artifacts, and version tags attach them to that version's
-# GitHub release. Branch builds are artifacts only: releases here are immutable, so a rolling
-# pre-release cannot be deleted and recreated under the same tag.
-# To (re)build the apps for a release that is already out, for example when GitHub had no Mac
-# free, run this workflow by hand (Actions > desktop > Run workflow) with the release's tag.
+# Pushes and pull requests that touch webapp/ build them as workflow artifacts (download them
+# from the run's page). Releases build them through release.yml, which calls this workflow with
+# the version to stamp on them.
 on:
   push:
     branches: ['**']
     paths: ['webapp/**', '.github/workflows/desktop.yml']
-    tags: ['v*']
   pull_request:
     paths: ['webapp/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
+  workflow_call:
     inputs:
-      release_tag:
-        description: 'Build for this release and attach the apps to it (e.g. v0.3.2). Leave empty for a preview build.'
-        required: false
-        default: ''
+      version:
+        description: 'Version to stamp on the apps, e.g. 0.4.0'
+        type: string
+        required: true
 env:
-  # The release being built for: a pushed v* tag, or the tag given when run by hand.
-  RELEASE_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
+  VERSION: ${{ inputs.version || '' }}
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Use the release's version number
-        if: env.RELEASE_TAG != ''
+        if: env.VERSION != ''
         shell: bash
-        run: scripts/set-version.sh "$RELEASE_TAG"
+        run: scripts/set-version.sh "$VERSION"
       - name: Build the web UI
         run: cd webapp/ui && npm ci && npm run build
       - name: Build the installer
@@ -53,17 +46,15 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Use the release's version number
-        if: env.RELEASE_TAG != ''
+        if: env.VERSION != ''
         shell: bash
-        run: scripts/set-version.sh "$RELEASE_TAG"
+        run: scripts/set-version.sh "$VERSION"
       - name: Build the web UI
         run: cd webapp/ui && npm ci && npm run build
       # One app for both Apple Silicon and Intel Macs. Settings for the Mac are in
@@ -86,15 +77,13 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Use the release's version number
-        if: env.RELEASE_TAG != ''
+        if: env.VERSION != ''
         shell: bash
-        run: scripts/set-version.sh "$RELEASE_TAG"
+        run: scripts/set-version.sh "$VERSION"
       - name: Install the Linux build libraries
         run: |
           sudo apt-get update
@@ -110,32 +99,3 @@ jobs:
           path: |
             webapp/desktop/target/release/bundle/deb/*.deb
             webapp/desktop/target/release/bundle/appimage/*.AppImage
-
-  publish:
-    needs: [windows, mac, linux]
-    # Publish whatever was built, even if one platform failed (for example GitHub had no Mac
-    # free), so a release never ends up with no apps at all. Re-run the failed job to add it.
-    # Only for a release (a v* tag, or a tag given when run by hand); job-level if cannot read env.
-    if: always() && (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '') && contains(needs.*.result, 'success')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: apps
-          merge-multiple: true
-      # The Linux artifact keeps its deb/ and appimage/ folders: bring every file to the top.
-      - name: Collect the files
-        run: |
-          find apps -mindepth 2 -type f -exec mv -t apps {} +
-          find apps -mindepth 1 -type d -empty -delete
-          ls -l apps
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          files: |
-            apps/*.exe
-            apps/*.dmg
-            apps/*.deb
-            apps/*.AppImage

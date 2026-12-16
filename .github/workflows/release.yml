@@ -11,8 +11,9 @@ name: release
 #   2. Open the draft under Releases, check it, and click Publish.
 #
 # Releases in this repository are immutable: once published, files can't be added or
-# replaced. That is why the files go on while the release is still a draft. If one platform
-# failed to build (for example GitHub had no Mac free), delete the draft and run this again.
+# replaced. That is why the files go on while the release is still a draft. If a platform
+# fails to build (GitHub sometimes has no Mac free), no draft is made: open the run and click
+# "Re-run failed jobs". The files that did build are kept, and the draft follows.
 # Publishing creates the vX.Y.Z tag, which also starts the web app image build (webapp.yml).
 on:
   workflow_dispatch:

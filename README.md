@@ -138,8 +138,8 @@ needs. Don't uninstall first, because uninstalling deletes the import history an
 2. Open the draft under **Releases**, check it, and click **Publish**.
 
 Releases here are immutable: once published, files can't be added or replaced, which is why they
-go on while it is a draft. If a platform fails to build (GitHub sometimes has no Mac free), delete
-the draft and run the workflow again.
+go on while it is a draft. If a platform fails to build (GitHub sometimes has no Mac free), no draft
+is made: open the run and click **Re-run failed jobs**. What already built is kept.
 
 Publishing creates the `v*` tag, which publishes the container image to
 `ghcr.io/magazinebrute/koha-offlineplus`. The hosted site runs on Virtualmin, which pulls from

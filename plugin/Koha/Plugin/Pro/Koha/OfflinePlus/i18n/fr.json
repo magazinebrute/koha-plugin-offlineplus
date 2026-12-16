@@ -131,5 +131,18 @@
   "tx_bad_amount": "La transaction {n} n'a pas de montant valide.",
   "tx_no_payment_type": "La transaction {n} n'a pas de mode de paiement.",
   "koc_bad_date": "Ligne {n} : date illisible.",
-  "koc_bad_action": "Ligne {n} : action inconnue « {action} »."
+  "koc_bad_action": "Ligne {n} : action inconnue « {action} ».",
+
+  "attention_heading": "À vérifier",
+  "attention_body": "Transactions importées qui ont échoué, ou qui sont passées avec une remarque à vérifier, pour toutes les importations jusqu'ici. Corrigez chacune dans Koha, ou corrigez la cause et importez de nouveau le même fichier : seules les lignes en échec sont retentées. Cochez-les ensuite et marquez-les comme résolues.",
+  "attention_none": "Rien à vérifier.",
+  "attention_more": "Affichage des {shown} plus récentes sur {total}. Téléchargez le CSV pour les voir toutes.",
+  "col_imported": "Importée",
+  "col_workstation": "Poste",
+  "col_select": "Sélectionner cette ligne",
+  "select_all": "Tout sélectionner",
+  "resolve_button": "Marquer la sélection comme résolue",
+  "csv_button": "Télécharger le CSV",
+  "resolved_count": "{count} marquée(s) comme résolue(s).",
+  "error_none_selected": "Cochez au moins une ligne à marquer comme résolue."
 }

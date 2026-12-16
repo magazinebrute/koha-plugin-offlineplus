@@ -27,6 +27,9 @@
 .kp-tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;margin-bottom:8px}
 .kp-tag-web{background:#e3eefb;color:#1667c9}.kp-tag-win{background:#e4f4ea;color:#1f7a45}
 .kp table input[type=text]{width:100%}
+.kp-attn-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.kp-attn table td:first-child,.kp-attn table th:first-child{width:36px}
+.kp-attn .kp-msg{color:#4a5a70}
 </style>
 </head>
 <body id="plugin_offlineplus" class="tools">
@@ -71,6 +74,7 @@
   </section>
 
   [% IF error %]<div class="alert alert-warning">[% error | html %]</div>[% END %]
+  [% IF resolved.defined %]<div class="alert alert-success">[% i18n.t('resolved_count', count => resolved) | html %]</div>[% END %]
 
   <form method="post" action="/cgi-bin/koha/plugins/run.pl" enctype="multipart/form-data" class="kp-form">
     [% INCLUDE 'csrf-token.inc' %]
@@ -128,7 +132,7 @@
         <tbody>
         [% FOREACH p IN ws.problems %]
           <tr><td>[% p.at | html %]</td><td>[% i18n.t('type_' _ p.type) | html %]</td><td>[% p.cardnumber | html %]</td>
-            <td>[% p.barcode | html %]</td><td>[% i18n.t('status_' _ p.status) | html %]: [% p.message | html %]</td></tr>
+            <td>[% p.barcode | html %]</td><td>[% i18n.t('status_' _ p.status) | html %][% IF p.message %]: [% p.message | html %][% END %]</td></tr>
         [% END %]
         </tbody>
       </table>
@@ -136,6 +140,47 @@
     [% END %]
   </section>
   [% END %]
+
+  <section class="kp-card kp-attn" id="needs-attention" aria-labelledby="kp-attn-h">
+    <h2 id="kp-attn-h">[% T.attention_heading | html %] ([% attention_total || 0 | html %])</h2>
+    [% IF attention.size %]
+    <p>[% T.attention_body | html %]</p>
+    [% IF attention_total > attention.size %]<p class="kp-hint">[% i18n.t('attention_more', shown => attention.size, total => attention_total) | html %]</p>[% END %]
+    <form method="post" action="/cgi-bin/koha/plugins/run.pl">
+      [% INCLUDE 'csrf-token.inc' %]
+      <input type="hidden" name="class" value="[% CLASS | html %]">
+      <input type="hidden" name="method" value="tool">
+      <input type="hidden" name="op" value="cud-resolve">
+      <input type="hidden" name="branchcode" value="[% branchcode | html %]">
+      <div class="table-responsive">
+      <table class="table table-striped">
+        <thead><tr><th><input type="checkbox" id="kp-attn-all" aria-label="[% T.select_all | html %]"></th>
+          <th>[% T.col_imported | html %]</th><th>[% T.col_library | html %]</th><th>[% T.col_workstation | html %]</th>
+          <th>[% T.col_time | html %]</th><th>[% T.col_action | html %]</th><th>[% T.col_card | html %]</th>
+          <th>[% T.col_barcode | html %]</th><th>[% T.col_result | html %]</th></tr></thead>
+        <tbody>
+        [% FOREACH a IN attention %]
+          <tr>
+            <td><input type="checkbox" name="resolve" value="[% a.id | html %]" class="kp-attn-row" aria-label="[% T.col_select | html %]"></td>
+            <td>[% a.processed_on | html %]</td><td>[% a.branchcode | html %]</td><td>[% a.workstation | html %]</td>
+            <td>[% a.txn_at.replace('T', ' ').substr(0, 16) | html %]</td><td>[% i18n.t('type_' _ a.type) | html %]</td>
+            <td>[% IF a.cardnumber %]<a href="/cgi-bin/koha/circ/circulation.pl?findborrower=[% a.cardnumber | uri %]">[% a.cardnumber | html %]</a>[% END %]</td>
+            <td>[% IF a.barcode %]<a href="/cgi-bin/koha/catalogue/search.pl?idx=bc&amp;q=[% a.barcode | uri %]">[% a.barcode | html %]</a>[% END %]</td>
+            <td><span class="[% a.status == 'failed' ? 'kp-bad' : 'kp-ok' %]">[% i18n.t('status_' _ a.status) | html %]</span>[% IF a.message %] <span class="kp-msg">[% a.message | html %]</span>[% END %]</td>
+          </tr>
+        [% END %]
+        </tbody>
+      </table>
+      </div>
+      <div class="kp-attn-actions">
+        <button type="submit" class="btn btn-primary">[% T.resolve_button | html %]</button>
+        <a class="btn btn-default" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=tool&amp;op=attention-csv">[% T.csv_button | html %]</a>
+      </div>
+    </form>
+    [% ELSE %]
+    <p class="kp-hint">[% T.attention_none | html %]</p>
+    [% END %]
+  </section>
 </div>
 
 <script>
@@ -150,6 +195,10 @@
     out.textContent = s || '';
   }
   sel.addEventListener('change', showSerial);
+  var all = document.getElementById('kp-attn-all');
+  if (all) all.addEventListener('change', function () {
+    document.querySelectorAll('.kp-attn-row').forEach(function (c) { c.checked = all.checked; });
+  });
   showSerial();
   document.querySelectorAll('[data-needs-branch]').forEach(function (b) {
     b.addEventListener('click', function (e) {

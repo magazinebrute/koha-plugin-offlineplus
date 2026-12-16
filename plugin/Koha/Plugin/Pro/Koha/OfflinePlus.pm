@@ -15,7 +15,7 @@ use Koha::Plugin::Pro::Koha::OfflinePlus::Export;
 use Koha::Plugin::Pro::Koha::OfflinePlus::Import;
 use Koha::Plugin::Pro::Koha::OfflinePlus::Format qw(new_serial);
 
-our $VERSION = '0.3.1';
+our $VERSION = '0.4.0';
 
 # Where staff circulate when Koha can't be reached:
 # the web app when the internet still works, the Windows app when it doesn't.
@@ -26,7 +26,7 @@ our $metadata = {
     name            => 'Koha OfflinePlus',
     author          => 'Koha OfflinePlus contributors',
     date_authored   => '2026-12-09',
-    date_updated    => '2026-12-10',
+    date_updated    => '2026-12-16',
     minimum_version => '24.05.00.000',
     maximum_version => undef,
     version         => $VERSION,
@@ -111,7 +111,39 @@ sub tool {
         return $self->_tool_page( report => $report, branchcode => $branchcode );
     }
 
+    if ( $op eq 'cud-resolve' ) {
+        my @ids = grep { /^[\w-]{1,36}$/ } $cgi->multi_param('resolve');
+        return $self->_tool_page( error => $self->_i18n->t('error_none_selected'), branchcode => $branchcode ) unless @ids;
+        my $count = $self->resolve_attention( \@ids );
+        return $self->_tool_page( resolved => $count, branchcode => $branchcode );
+    }
+
+    if ( $op eq 'attention-csv' ) {
+        my $T   = $self->_i18n;
+        my @hdr = map { $T->t($_) } qw(col_imported col_library col_workstation col_time col_action col_card col_barcode col_result);
+        my @lines = ( _csv_line(@hdr) );
+        for my $r ( @{ $self->attention_rows } ) {
+            push @lines, _csv_line( $r->{processed_on}, $r->{branchcode}, $r->{workstation}, $r->{txn_at},
+                $T->t( 'type_' . $r->{type} ), $r->{cardnumber}, $r->{barcode},
+                $T->t( 'status_' . $r->{status} ) . ( length( $r->{message} // '' ) ? ": $r->{message}" : '' ) );
+        }
+        require Encode;
+        print $cgi->header( -type => 'text/csv', -charset => 'utf-8', -attachment => 'offlineplus-needs-attention.csv' );
+        binmode STDOUT;
+        print Encode::encode( 'UTF-8', join( "\r\n", @lines ) . "\r\n" );
+        return;
+    }
+
     return $self->_tool_page( branchcode => $branchcode );
+}
+
+# One CSV row. Cells that a spreadsheet would read as a formula get a leading apostrophe.
+sub _csv_line {
+    return join ',', map {
+        my $v = $_ // '';
+        $v = "'$v" if $v =~ /^[=+\-@\t\r]/;
+        $v =~ /[",\r\n]/ ? '"' . ( $v =~ s/"/""/gr ) . '"' : $v;
+    } @_;
 }
 
 sub _tool_page {
@@ -123,6 +155,8 @@ sub _tool_page {
         %vars,
         libraries => [ Koha::Libraries->search( {}, { order_by => 'branchname' } )->as_list ],
         serials   => \%serials,
+        attention       => $self->attention_rows(200),
+        attention_total => $self->attention_count,
         version   => $VERSION,
         app_url   => $APP_URL,
         windows_app_url => $WINDOWS_APP_URL,
@@ -315,15 +349,62 @@ sub processed_ids {
     return \%seen;
 }
 
+# A retried row starts over: whatever it needs now, nobody has resolved it yet.
 sub record_processed {
     my ( $self, $t, $serial, $status, $message ) = @_;
     my $table = $self->get_qualified_table_name('processed');
     C4::Context->dbh->do( qq{
         INSERT INTO $table (id, serial, workstation, type, cardnumber, barcode, txn_at, status, message, processed_on)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-        ON DUPLICATE KEY UPDATE status = VALUES(status), message = VALUES(message), processed_on = NOW()
+        ON DUPLICATE KEY UPDATE status = VALUES(status), message = VALUES(message), processed_on = NOW(),
+            resolved_on = NULL, resolved_by = NULL
     }, undef, $t->{id}, $serial, substr( $t->{workstation} // '', 0, 120 ), $t->{type},
         $t->{cardnumber}, $t->{barcode}, $t->{at}, $status, $message );
+}
+
+# ---------------------------------------------------------------- needs attention
+
+# Imported rows someone should look at: every failed one, and any that went through with a
+# note (an override at the desk, a lost or withdrawn item, a return of an item that wasn't
+# out), until staff mark them as resolved. Newest import first.
+sub _attention_where {
+    return "p.resolved_on IS NULL AND (p.status = 'failed' OR (p.status = 'applied' AND p.message IS NOT NULL AND p.message <> ''))";
+}
+
+sub attention_rows {
+    my ( $self, $limit ) = @_;
+    my $p = $self->get_qualified_table_name('processed');
+    my $b = $self->get_qualified_table_name('branches');
+    my $sql = "SELECT p.id, p.workstation, p.type, p.cardnumber, p.barcode, p.txn_at, p.status, p.message, "
+        . "p.processed_on, b.branchcode FROM $p p LEFT JOIN $b b ON b.serial = p.serial WHERE "
+        . _attention_where() . ' ORDER BY p.processed_on DESC, p.txn_at DESC';
+    $sql .= ' LIMIT ' . int($limit) if $limit;
+    return C4::Context->dbh->selectall_arrayref( $sql, { Slice => {} } );
+}
+
+sub attention_count {
+    my ($self) = @_;
+    my $p = $self->get_qualified_table_name('processed');
+    my ($n) = C4::Context->dbh->selectrow_array( "SELECT COUNT(*) FROM $p p WHERE " . _attention_where() );
+    return $n;
+}
+
+# Marks rows as dealt with. They stay in the table, with who and when.
+sub resolve_attention {
+    my ( $self, $ids ) = @_;
+    return 0 unless @$ids;
+    my $p    = $self->get_qualified_table_name('processed');
+    my $user = C4::Context->userenv;
+    my $who  = $user ? $user->{number} : undef;
+    my $n    = 0;
+    my @ids  = @$ids;
+    while ( my @chunk = splice @ids, 0, 500 ) {
+        $n += C4::Context->dbh->do(
+            "UPDATE $p SET resolved_on = NOW(), resolved_by = ? WHERE resolved_on IS NULL AND id IN ("
+                . join( ',', ('?') x @chunk ) . ')',
+            undef, $who, @chunk ) || 0;
+    }
+    return 0 + $n;
 }
 
 sub _log {
@@ -337,8 +418,11 @@ sub _log {
 
 # ---------------------------------------------------------------- install / upgrade / uninstall
 
-sub install {
-    my ( $self, $args ) = @_;
+# Creates or brings the plugin's tables up to date. Safe to run any number of times: it only
+# creates what is missing and adds missing columns. It never drops, empties or rewrites
+# anything, and never touches saved settings.
+sub _ensure_schema {
+    my ($self) = @_;
     my $dbh = C4::Context->dbh;
     my $branches  = $self->get_qualified_table_name('branches');
     my $processed = $self->get_qualified_table_name('processed');
@@ -363,6 +447,8 @@ sub install {
             status VARCHAR(10) NOT NULL,
             message TEXT,
             processed_on DATETIME NOT NULL,
+            resolved_on DATETIME NULL,
+            resolved_by INT NULL,
             KEY serial_idx (serial)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     });
@@ -378,11 +464,34 @@ sub install {
             created_on DATETIME NOT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     });
+    # Added in 0.4.0, for the "Needs attention" list.
+    $self->_add_column( $processed, resolved_on => 'DATETIME NULL' );
+    $self->_add_column( $processed, resolved_by => 'INT NULL' );
+    return 1;
+}
+
+sub _add_column {
+    my ( $self, $table, $column, $type ) = @_;
+    my $dbh = C4::Context->dbh;
+    my $has = $dbh->selectall_arrayref( "SHOW COLUMNS FROM $table LIKE " . $dbh->quote($column) );
+    $dbh->do("ALTER TABLE $table ADD COLUMN $column $type") unless @$has;
+}
+
+sub install {
+    my ( $self, $args ) = @_;
+    $self->_ensure_schema;
     $self->store_data( { koc_loan_days => 14 } ) unless $self->retrieve_data('koc_loan_days');
     return 1;
 }
 
-sub upgrade { return 1 }
+# Koha runs this (instead of install) when a newer .kpz is uploaded over an installed plugin.
+# Settings (schedules, email server, loan and expiry days), branch serials, the import history
+# and the email log are all kept: only missing tables and columns are added.
+sub upgrade {
+    my ( $self, $args ) = @_;
+    $self->_ensure_schema;
+    return 1;
+}
 
 # Serials are kept on purpose: re-installing must not change a branch's serial.
 sub uninstall {

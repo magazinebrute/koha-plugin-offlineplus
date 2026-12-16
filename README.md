@@ -98,6 +98,16 @@ install steps work in Chrome and Edge on Windows, Mac and Linux.
 2. Check out, check in, renew and take payments as usual.
 3. When Koha is back, go to **Send to Koha** and click **Download this workstation's file**.
 4. In Koha, open **Tools › Koha OfflinePlus › Import** and upload the files from every desk.
+5. Check **Needs attention** at the bottom of the same page. It keeps every row that failed, or went
+   through with a note (an override at the desk, a lost or withdrawn item), from every import. Fix the
+   cause in Koha, or import the same file again after fixing it (only failed rows are retried), then tick
+   the rows and click **Mark selected as resolved**. **Download CSV** gives the whole list.
+
+### Upgrading the plugin
+
+Upload the new `.kpz` in **Administration › Plugins** over the installed one. Settings, library
+serials, import history and the email log are all kept: the upgrade only adds what the new version
+needs. Don't uninstall first, because uninstalling deletes the import history and email log.
 
 ## Good to know
 

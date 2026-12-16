@@ -132,5 +132,18 @@
   "tx_bad_amount": "Transaction {n} has no valid amount.",
   "tx_no_payment_type": "Transaction {n} has no payment type.",
   "koc_bad_date": "Line {n}: unreadable date.",
-  "koc_bad_action": "Line {n}: unknown action '{action}'."
+  "koc_bad_action": "Line {n}: unknown action '{action}'.",
+
+  "attention_heading": "Needs attention",
+  "attention_body": "Imported transactions that failed, or went through with a note worth checking, from every import so far. Fix each one in Koha, or fix the cause and import the same file again: only the failed rows are tried again. Then tick them and mark them as resolved.",
+  "attention_none": "Nothing needs attention.",
+  "attention_more": "Showing the newest {shown} of {total}. Download the CSV for all of them.",
+  "col_imported": "Imported",
+  "col_workstation": "Workstation",
+  "col_select": "Select this row",
+  "select_all": "Select all",
+  "resolve_button": "Mark selected as resolved",
+  "csv_button": "Download CSV",
+  "resolved_count": "{count} marked as resolved.",
+  "error_none_selected": "Tick at least one row to mark as resolved."
 }

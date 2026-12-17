@@ -154,3 +154,10 @@ pip install check-jsonschema
 check-jsonschema --schemafile schemas/kohaplus-export.schema.json examples/export.example.kohaplus.json
 check-jsonschema --schemafile schemas/kohaplus-transactions.schema.json examples/transactions.example.kohaplus-tx.json
 ```
+
+## License
+
+Koha OfflinePlus is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either version 3 of
+the License, or (at your option) any later version, the same license as Koha itself. See
+[LICENSE](LICENSE).
